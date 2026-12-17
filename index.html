@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Minecraft UI & Sidebar</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      background-color: #2b2b2b;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    /* Classic Minecraft Stone Button */
+    .mc-button {
+      font-size: 24px;
+      color: #ffffff;
+      text-shadow: 2px 2px 0px #3f3f3f;
+      background-color: #7d7d7d;
+      border: 2px solid #000000;
+      padding: 10px 30px;
+      min-width: 260px;
+      cursor: pointer;
+      outline: none;
+      box-shadow: 
+        inset 3px 3px 0px #b5b5b5,
+        inset -3px -3px 0px #545454;
+    }
+
+    .mc-button:hover {
+      background-color: #6b799c;
+      color: #ffffa0;
+      text-shadow: 2px 2px 0px #3f3f15;
+      box-shadow: 
+        inset 3px 3px 0px #9aa8cc,
+        inset -3px -3px 0px #495470;
+    }
+
+    .mc-button:active {
+      background-color: #595959;
+      box-shadow: 
+        inset 3px 3px 0px #3a3a3a,
+        inset -3px -3px 0px #8c8c8c;
+      padding-top: 12px;
+      padding-bottom: 8px;
+    }
+
+    /* Green Play Button */
+    .mc-button.green {
+      background-color: #3c8527;
+      text-shadow: 2px 2px 0px #1e4213;
+      box-shadow: 
+        inset 3px 3px 0px #63a84f,
+        inset -3px -3px 0px #255717;
+    }
+
+    .mc-button.green:hover {
+      background-color: #4a9e32;
+      color: #ffffff;
+      box-shadow: 
+        inset 3px 3px 0px #78bd64,
+        inset -3px -3px 0px #2e6b1d;
+    }
+
+    .mc-button.green:active {
+      background-color: #2c631c;
+      box-shadow: 
+        inset 3px 3px 0px #1c4211,
+        inset -3px -3px 0px #52943f;
+    }
+
+    /* Small Top-Left Toggle Button */
+    .menu-toggle {
+      position: fixed;
+      top: 15px;
+      left: 15px;
+      min-width: auto;
+      padding: 6px 14px;
+      z-index: 1001;
+    }
+
+    /* Minecraft Inventory-Style Sidebar (Hidden by default) */
+    .mc-sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 260px;
+      height: 100vh;
+      background-color: #c6c6c6;
+      border-right: 4px solid #000000;
+      box-shadow: 
+        inset 4px 4px 0px #ffffff,
+        inset -4px -4px 0px #555555;
+      padding: 70px 15px 20px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      
+      /* Off-screen by default */
+      transform: translateX(-100%);
+      transition: transform 0.2s steps(4); /* Stepped animation feels retro */
+      z-index: 1000;
+    }
+
+    /* Active State when toggled on */
+    .mc-sidebar.open {
+      transform: translateX(0);
+    }
+
+    .sidebar-title {
+      color: white;
+      font-size: 26px;
+      margin: 0 0 8px 4px;
+    }
+
+    .mc-sidebar .mc-button {
+      min-width: 100%;
+      font-size: 20px;
+      padding: 8px 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Toggle Button -->
+  <button class="mc-button menu-toggle" id="toggleBtn">☰</button>
+<h1 class=".centre">TsPlays' Site</h1>
+  <!-- Sidebar (Toggled Off by Default) -->
+  <aside class="mc-sidebar" id="sidebar">
+    <h2 class="sidebar-title">Game Menu</h2>
+    <button class="mc-button">Options...</button>
+    <button class="mc-button">Resource Packs</button>
+    <button class="mc-button">Advancements</button>
+    <button class="mc-button">Statistics</button>
+  </aside>
+
+  <!-- Main Center Buttons -->
+  <button class="mc-button">Singleplayer</button>
+  <button class="mc-button">Multiplayer</button>
+  <button class="mc-button green">Play</button>
+
+  <script>
+    const toggleBtn = document.getElementById('toggleBtn');
+    const sidebar = document.getElementById('sidebar');
+
+    toggleBtn.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+  </script>
+  <!--click sound effect-->
+<script>
+  const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  let clickBuffer = null;
+
+  // 1. Fetch and pre-decode the audio file into RAM on page load
+  fetch('sounds/click.ogg')
+    .then(response => response.arrayBuffer())
+    .then(data => audioCtx.decodeAudioData(data))
+    .then(buffer => {
+      clickBuffer = buffer;
+    });
+
+  // 2. Play directly from memory with zero latency
+  function playInstantClick() {
+    if (!clickBuffer) return;
+
+    // Wake up the audio context on the first user interaction
+    if (audioCtx.state === 'suspended') {
+      audioCtx.resume();
+    }
+
+    const source = audioCtx.createBufferSource();
+    source.buffer = clickBuffer;
+    source.connect(audioCtx.destination);
+    source.start(0);
+  }
+
+  // 3. Trigger on 'pointerdown' (fires the exact millisecond the button is pressed)
+  document.querySelectorAll('.mc-button').forEach(button => {
+    button.addEventListener('pointerdown', playInstantClick);
+  });
+</script>
+</body>
+</html>

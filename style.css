@@ -1,0 +1,20 @@
+/* 1. Register the custom font */
+@font-face {
+  font-family: 'MinecraftCustom';
+  src: url('fonts/MinecraftTen.ttf') format('truetype');
+  font-weight: normal;
+  font-style: normal;
+}
+
+/* 2. Apply it to the body and buttons */
+body, .mc-button {
+  font-family: 'MinecraftCustom', monospace;
+  font-size: 18px; /* Pixel .ttf fonts usually look best at multiples of 8px or 16px */
+}
+.centre {
+  display: flex;
+  justify-content: center; /* Aligns horizontally */
+  align-items: flex-start;     /* Aligns vertically */
+  gap: 12px;               /* Space between items */
+}
+
